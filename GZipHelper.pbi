@@ -38,7 +38,7 @@ CompilerIf (Not Defined(GZipHelper_ExcludeStringProcedures, #PB_Constant))
 CompilerEndIf
 
 ;#GZipHelper_WriteOSByte = #True  ; if #True, GZip header will include byte indicating which OS it was compressed on
-CompilerIf (Not Defined(ZipHelper_WriteOSByte, #PB_Constant))
+CompilerIf (Not Defined(GZipHelper_WriteOSByte, #PB_Constant))
   #GZipHelper_WriteOSByte = #False
 CompilerEndIf
 
@@ -469,7 +469,8 @@ Procedure.i UnGZip_MemoryToMemory(*GZip, GZipBytes.i, *Destination, DestinationB
       
       ; UncompressMemory() will claim it failed, because ZLib's Adler32 checksum won't match GZip's CRC32 checksum...
       UncompressMemory((*GZip + 10) - 2, (GZipBytes - 10 - 8) + (2 + 4), *Destination, DestinationBytes)
-      If (Val("$" + Fingerprint(*Destination, UncompressedSize, #PB_Cipher_CRC32)) = PeekL(*GZip + GZipBytes - 8))
+      Protected CalcCRC.l = Val("$" + Fingerprint(*Destination, UncompressedSize, #PB_Cipher_CRC32))
+      If (CalcCRC = PeekL(*GZip + GZipBytes - 8))
         ; OK - actual CRC32 of new data matches GZip's saved CRC32
         Result = UncompressedSize
       EndIf
